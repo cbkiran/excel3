@@ -1,0 +1,36 @@
+# JVM options for running the Excel → IBM i application
+# Place this file alongside the JAR, or pass these flags directly on the command line.
+#
+# Usage:
+#   java @jvm.options -jar excel-ibmi-1.0.0.jar
+#
+# Or inline:
+#   java -Xms512m -Xmx2g -XX:+UseG1GC -jar excel-ibmi-1.0.0.jar
+
+# ── Heap ──────────────────────────────────────────────────
+# Initial heap (avoids early GC cycles on startup)
+-Xms512m
+
+# Maximum heap — increase if you still see OOM with very large files
+# Rule of thumb: set to ~60% of available RAM on the server
+-Xmx2g
+
+# ── Garbage Collector ─────────────────────────────────────
+# G1GC is the best default for Java 8 with large heaps (> 512 MB)
+-XX:+UseG1GC
+
+# Soft cap on how long GC pauses should be (ms)
+-XX:MaxGCPauseMillis=200
+
+# Reserve 20% of heap for survivor/tenured promotion
+-XX:G1ReservePercent=20
+
+# ── OOM Diagnostics ───────────────────────────────────────
+# Dump heap to file on OOM so you can analyse with jvisualvm / MAT
+-XX:+HeapDumpOnOutOfMemoryError
+-XX:HeapDumpPath=./heap-dump.hprof
+
+# Print GC activity to log (useful for tuning)
+-XX:+PrintGCDetails
+-XX:+PrintGCDateStamps
+-Xloggc:./gc.log
